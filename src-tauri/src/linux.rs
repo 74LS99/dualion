@@ -194,9 +194,52 @@ pub fn open_terminal(dir: &str, custom: Option<&str>) -> AppResult<()> {
     Err(AppError::new(ErrorCode::ToolMissing, "No terminal found"))
 }
 
-fn file_uri(path: &str) -> String {
+pub(crate) fn file_uri(path: &str) -> String {
     const SET: &percent_encoding::AsciiSet = &percent_encoding::NON_ALPHANUMERIC.remove(b'/').remove(b'-').remove(b'_').remove(b'.').remove(b'~');
     format!("file://{}", percent_encoding::utf8_percent_encode(path, SET))
+}
+
+/// Native drag of local files out of the window (to the desktop, file manager,
+/// mail client…). Must run on the GTK main thread.
+pub fn drag_out(window: &tauri::WebviewWindow, paths: &[String]) -> AppResult<()> {
+    use gtk::prelude::*;
+
+    let parent = window.gtk_window().map_err(|e| AppError::other(e.to_string()))?;
+    let uris: Vec<String> = paths.iter().map(|p| file_uri(p)).collect();
+    let targets = [gtk::TargetEntry::new("text/uri-list", gtk::TargetFlags::empty(), 0)];
+    let target_list = gtk::TargetList::new(&targets);
+    let actions = gtk::gdk::DragAction::COPY | gtk::gdk::DragAction::MOVE;
+
+    // A realized (but invisible) widget to act as the GTK drag source.
+    let source = gtk::Window::new(gtk::WindowType::Popup);
+    source.set_transient_for(Some(&parent));
+    source.set_decorated(false);
+    source.set_skip_taskbar_hint(true);
+    source.set_skip_pager_hint(true);
+    source.set_accept_focus(false);
+    source.set_focus_on_map(false);
+    source.set_default_size(1, 1);
+    source.set_opacity(0.0);
+    let area = gtk::DrawingArea::new();
+    area.set_size_request(1, 1);
+    source.add(&area);
+    source.show_all();
+
+    area.drag_source_set(gtk::gdk::ModifierType::BUTTON1_MASK, &targets, actions);
+    area.connect_drag_data_get(move |_, _, data, _, _| {
+        let refs: Vec<&str> = uris.iter().map(String::as_str).collect();
+        data.set_uris(&refs);
+    });
+    let close_source = source.clone();
+    area.connect_drag_end(move |_, _| close_source.close());
+
+    if let Some(context) = area.drag_begin_with_coordinates(&target_list, actions, 1, None, 0, 0) {
+        context.drag_set_icon_default();
+        Ok(())
+    } else {
+        source.close();
+        Err(AppError::other("The drag could not be started"))
+    }
 }
 
 /// The file manager's properties window (org.freedesktop.FileManager1).

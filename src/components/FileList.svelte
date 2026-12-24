@@ -135,8 +135,9 @@
 
   function onContext(e: MouseEvent, entry: Entry | null) {
     e.preventDefault();
-    if (entry && !(entry.flags & F.UP)) void entryMenu(tab);
-    else void backgroundMenu(tab);
+    const at = { x: e.clientX, y: e.clientY };
+    if (entry && !(entry.flags & F.UP)) void entryMenu(tab, at);
+    else void backgroundMenu(tab, at);
   }
 </script>
 
@@ -148,7 +149,7 @@
     oncontextmenu={(e) => {
       e.preventDefault();
       e.stopPropagation();
-      void columnsMenu(tab);
+      void columnsMenu(tab, { x: e.clientX, y: e.clientY });
     }}
   >
    <div class="hgrid">

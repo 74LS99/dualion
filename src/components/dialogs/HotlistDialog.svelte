@@ -8,7 +8,7 @@
   import { settings } from '../../lib/state/settings.svelte';
   import Modal from './Modal.svelte';
 
-  let { close }: { close: (r: null) => void } = $props();
+  let { close, mode = 'manage' }: { close: (r: null) => void; mode?: 'manage' | 'pick' } = $props();
 
   function move(i: number, d: number) {
     const list = [...settings.hotlist];
@@ -32,19 +32,27 @@
   {#if !settings.hotlist.length}
     <p class="muted">{t('place.noFavorites')}</p>
   {/if}
-  <div class="list">
+  <div class="list" class:pick-list={mode === 'pick'}>
     {#each settings.hotlist as h, i (i)}
-      <div class="item">
-        <input class="input name" bind:value={settings.hotlist[i].name} />
-        <button class="path ellipsis" title={locPath(h.location)} onclick={() => go(i)}>{locPath(h.location)}</button>
-        <button class="icon-btn" title={t('jobs.up')} onclick={() => move(i, -1)}><ArrowUp size={14} /></button>
-        <button class="icon-btn" title={t('jobs.down')} onclick={() => move(i, 1)}><ArrowDown size={14} /></button>
-        <button class="icon-btn" title={t('remove')} onclick={() => remove(i)}><Trash2 size={14} /></button>
-      </div>
+      {#if mode === 'pick'}
+        <button class="pick ellipsis" title={locPath(h.location)} onclick={() => go(i)}>{h.name}</button>
+      {:else}
+        <div class="item">
+          <input class="input name" bind:value={settings.hotlist[i].name} />
+          <button class="path ellipsis" title={locPath(h.location)} onclick={() => go(i)}>{locPath(h.location)}</button>
+          <button class="icon-btn" title={t('jobs.up')} onclick={() => move(i, -1)}><ArrowUp size={14} /></button>
+          <button class="icon-btn" title={t('jobs.down')} onclick={() => move(i, 1)}><ArrowDown size={14} /></button>
+          <button class="icon-btn" title={t('remove')} onclick={() => remove(i)}><Trash2 size={14} /></button>
+        </div>
+      {/if}
     {/each}
   </div>
   {#snippet footer()}
-    <button class="btn primary b-primary" onclick={() => close(null)}>{t('close')}</button>
+    {#if mode === 'pick'}
+      <button class="btn" onclick={() => close(null)}>{t('cancel')}</button>
+    {:else}
+      <button class="btn primary b-primary" onclick={() => close(null)}>{t('close')}</button>
+    {/if}
   {/snippet}
 </Modal>
 
@@ -65,5 +73,25 @@
     text-align: left;
     color: var(--accent-text);
     min-width: 0;
+  }
+  .pick-list {
+    gap: 2px;
+  }
+  .pick {
+    display: block;
+    width: 100%;
+    padding: 3px 8px;
+    border: 1px solid transparent;
+    border-radius: var(--r-s);
+    background: transparent;
+    text-align: left;
+    font-weight: normal;
+    min-width: 0;
+  }
+  .pick:hover,
+  .pick:focus-visible {
+    background: var(--bg-hover);
+    border-color: var(--accent);
+    outline: none;
   }
 </style>

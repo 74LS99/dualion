@@ -218,7 +218,22 @@ pub fn drag_out(window: tauri::WebviewWindow, paths: Vec<String>) -> AppResult<(
             })
             .map_err(|e| AppError::other(e.to_string()))
     }
-    #[cfg(not(any(windows, target_os = "macos")))]
+    #[cfg(target_os = "linux")]
+    {
+        let w = window.clone();
+        let paths = paths.clone();
+        window
+            .run_on_main_thread(move || {
+                let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| crate::linux::drag_out(&w, &paths)));
+                match r {
+                    Ok(Err(e)) => eprintln!("drag out: {e}"),
+                    Err(_) => eprintln!("drag out: panicked"),
+                    Ok(Ok(())) => {}
+                }
+            })
+            .map_err(|e| AppError::other(e.to_string()))
+    }
+    #[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
     {
         let _ = window;
         Err(AppError::unsupported("Drag out is not supported here"))

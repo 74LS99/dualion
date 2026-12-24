@@ -356,7 +356,7 @@ Download from [Releases](https://github.com/Halusak/dualion/releases):
 - **Arch Linux:** download `PKGBUILD` into an empty folder and run `makepkg -si`
 - **Any distribution:** the AppImage: `chmod +x Dualion_<version>_amd64.AppImage` and run it (needs FUSE 2; on Arch `sudo pacman -S fuse2`)
 
-Optional tools switch on more features: `udisks2` (disk images), `gvfs-smb` / `gvfs-backends`, `smbclient` and `avahi-utils` (network shares), `adb`, `docker`, `rclone`. Not available on Linux yet: dragging files out of the window and MTP devices (use ADB for Android).
+Optional tools switch on more features: `udisks2` (disk images), `gvfs-smb` / `gvfs-backends`, `smbclient` and `avahi-utils` (network shares), `adb`, `docker`, `rclone`. Not available on Linux yet: MTP devices (use ADB for Android).
 
 ## Building
 
@@ -375,7 +375,7 @@ npm run tauri build    # installers
 
 - macOS: `src-tauri/target/release/bundle/macos/Dualion.app` and `bundle/dmg/Dualion_<version>_<arch>.dmg`
 - Windows: `src-tauri/target/release/bundle/msi/Dualion_<version>_x64_cs-CZ.msi` and `bundle/nsis/Dualion_<version>_x64-setup.exe`
-- Linux: `src-tauri/target/release/bundle/deb/*.deb` and `bundle/appimage/*.AppImage` (needs `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `librsvg2-dev`, `libxdo-dev`, `libssl-dev`)
+- Linux: `src-tauri/target/release/bundle/deb/*.deb` and `bundle/appimage/*.AppImage` (needs `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `librsvg2-dev`, `libxdo-dev`, `libssl-dev`; on Arch/CachyOS: `sudo pacman -S --needed webkit2gtk-4.1 gtk3 librsvg xdotool openssl` — the xdo library is in the `xdotool` package)
 
 For a universal Mac build (Intel + Apple Silicon), run `npm run tauri build -- --target universal-apple-darwin`.
 

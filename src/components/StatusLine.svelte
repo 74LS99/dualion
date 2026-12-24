@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { formatSize } from '../lib/format';
+  import { formatDate, formatSize } from '../lib/format';
   import { localeTag, t } from '../lib/i18n/index.svelte';
   import { settings } from '../lib/state/settings.svelte';
   import type { Tab } from '../lib/state/tab.svelte';
@@ -23,6 +23,23 @@
     return { dirs, files, bytes };
   });
   const sel = $derived(tab.marked.size ? tab.markedSummary() : null);
+  // List / icon / thumbnail views have no size and date columns, so show
+  // the highlighted item's details in the status line instead.
+  const current = $derived.by(() => {
+    if (tab.view === 'details') return null;
+    const e = tab.current;
+    if (!e || (e.flags & F.UP)) return null;
+    let size: string;
+    if (e.flags & F.VOLUME) size = formatSize(e.size, locale, settings.sizeFormat);
+    else if (e.isDir) {
+      const s = tab.dirSizes.get(e.key);
+      size = s === undefined ? t('panel.dir') : s < 0 ? '…' : formatSize(s, locale, settings.sizeFormat);
+    } else {
+      const bytes = e.groupBytes !== undefined && !tab.expandedGroups.has(e.key) ? e.groupBytes : e.size;
+      size = formatSize(bytes, locale, settings.sizeFormat);
+    }
+    return { name: e.name, size, date: formatDate(e.mtime, locale) };
+  });
 </script>
 
 <footer class="status">
@@ -38,6 +55,11 @@
       · {formatSize(counts.bytes, locale, settings.sizeFormat)}
     {/if}
   </span>
+  {#if current}
+    <span class="current ellipsis" title={current.name}>
+      {current.size}{#if current.date} · {current.date}{/if}
+    </span>
+  {/if}
   {#if tab.space}
     <span class="free">
       <span class="meter"><span style="width: {tab.space.total ? (100 * (tab.space.total - tab.space.free)) / tab.space.total : 0}%"></span></span>
@@ -63,6 +85,12 @@
     border-top: 1px solid var(--border);
     background: var(--bg-header);
     font-variant-numeric: tabular-nums;
+  }
+  .current {
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .free {
     display: flex;

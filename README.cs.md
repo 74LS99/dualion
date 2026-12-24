@@ -190,7 +190,7 @@ Ke stažení v [Releases](https://github.com/Halusak/dualion/releases):
 - **Arch Linux:** stáhněte `PKGBUILD` do prázdné složky a spusťte `makepkg -si`
 - **Jakákoli distribuce:** AppImage – `chmod +x Dualion_<verze>_amd64.AppImage` a spustit (potřebuje FUSE 2; na Archu `sudo pacman -S fuse2`)
 
-Volitelné nástroje zapnou další funkce: `udisks2` (obrazy disků), `gvfs-smb` / `gvfs-backends`, `smbclient` a `avahi-utils` (síťová sdílení), `adb`, `docker`, `rclone`. Na Linuxu zatím chybí přetahování souborů ven z okna a zařízení MTP (Android jde přes ADB).
+Volitelné nástroje zapnou další funkce: `udisks2` (obrazy disků), `gvfs-smb` / `gvfs-backends`, `smbclient` a `avahi-utils` (síťová sdílení), `adb`, `docker`, `rclone`. Na Linuxu zatím chybí zařízení MTP (Android jde přes ADB).
 
 ## Sestavení
 
@@ -209,7 +209,7 @@ Výstupy `npm run tauri build`:
 
 - macOS: `src-tauri/target/release/bundle/macos/Dualion.app` a `bundle/dmg/Dualion_<verze>_<arch>.dmg`
 - Windows: `src-tauri/target/release/bundle/msi/Dualion_<verze>_x64_cs-CZ.msi` a `bundle/nsis/Dualion_<verze>_x64-setup.exe`
-- Linux: `src-tauri/target/release/bundle/deb/*.deb` a `bundle/appimage/*.AppImage` (potřebuje `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `librsvg2-dev`, `libxdo-dev`, `libssl-dev`)
+- Linux: `src-tauri/target/release/bundle/deb/*.deb` a `bundle/appimage/*.AppImage` (potřebuje `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `librsvg2-dev`, `libxdo-dev`, `libssl-dev`; na Arch/CachyOS: `sudo pacman -S --needed webkit2gtk-4.1 gtk3 librsvg xdotool openssl` — knihovna xdo je v balíčku `xdotool`)
 
 Univerzální build pro Mac (Intel + Apple Silicon): `npm run tauri build -- --target universal-apple-darwin`.
 Instalátory pro obě platformy sestaví i GitHub Actions (`.github/workflows/release.yml`) po pushnutí tagu `v*`.

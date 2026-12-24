@@ -15,6 +15,7 @@ import type { Tab } from './state/tab.svelte';
 import { F } from './types';
 
 type Item = MenuItem | CheckMenuItem | IconMenuItem | PredefinedMenuItem | Submenu;
+type Point = { x: number; y: number };
 
 type Spec = { cmd: string; label?: string; enabled?: boolean } | 'sep' | { submenu: string; items: Spec[] } | { item: Item };
 
@@ -47,7 +48,7 @@ async function build(specs: Spec[]): Promise<Item[]> {
   return out;
 }
 
-export async function popup(specs: Spec[], at?: { x: number; y: number }) {
+export async function popup(specs: Spec[], at?: Point) {
   const menu = await Menu.new({ items: await build(specs) });
   await menu.popup(at ? new LogicalPosition(at.x, at.y) : undefined);
 }
@@ -87,7 +88,7 @@ async function explorerMenu(tab: Tab, specs: Spec[]): Promise<boolean> {
 }
 
 /** Right click on a file. */
-export async function entryMenu(tab: Tab) {
+export async function entryMenu(tab: Tab, at?: Point) {
   const items = tab.targets();
   const e = tab.current;
   const writable = tab.location.kind === 'local' || tab.location.kind === 'remote' || isResults(tab.location);
@@ -116,7 +117,7 @@ export async function entryMenu(tab: Tab) {
     ];
     if (await explorerMenu(tab, dualion)) return;
   }
-  if (isMac) return popup(await finderSpecs(tab, { writable, local, single, isFile, archive }));
+  if (isMac) return popup(await finderSpecs(tab, { writable, local, single, isFile, archive }), at);
   const specs: Spec[] = [
     { cmd: 'open' },
     { cmd: 'openWith', enabled: single && !!e && !(e.flags & F.UP) },
@@ -147,7 +148,7 @@ export async function entryMenu(tab: Tab) {
     { cmd: 'reveal', enabled: local },
     { cmd: 'properties', enabled: local },
   ];
-  await popup(specs);
+  await popup(specs, at);
 }
 
 /** "Open With" submenu: the applications registered for the file, default first. */
@@ -206,7 +207,7 @@ async function finderSpecs(
 }
 
 /** Right click on empty space in a panel. */
-export async function backgroundMenu(tab: Tab) {
+export async function backgroundMenu(tab: Tab, at?: Point) {
   const writable = tab.location.kind === 'local' || tab.location.kind === 'remote';
   await popup([
     { cmd: 'mkdir', enabled: writable },
@@ -224,11 +225,11 @@ export async function backgroundMenu(tab: Tab) {
     { cmd: 'terminal', enabled: tab.location.kind === 'local' },
     { cmd: 'reveal', enabled: tab.location.kind === 'local' },
     { cmd: 'addHotlist', enabled: tab.location.kind === 'local' },
-  ]);
+  ], at);
 }
 
 /** Right click on a tab. */
-export async function tabMenu(side: import('./state/app.svelte').Side, index: number) {
+export async function tabMenu(side: import('./state/app.svelte').Side, index: number, at?: Point) {
   const A = await import('./actions');
   const tab = side.tabs[index];
   if (!tab) return;
@@ -242,13 +243,13 @@ export async function tabMenu(side: import('./state/app.svelte').Side, index: nu
     await MenuItem.new({ text: t('cmd.closeOtherTabs'), enabled: side.tabs.length > 1, action: () => side.closeOthers(index) }),
   ];
   const menu = await Menu.new({ items });
-  await menu.popup();
+  await menu.popup(at ? new LogicalPosition(at.x, at.y) : undefined);
 }
 
 // ---------------------------------------------------------------- columns
 
 /** Right click on the list header: choose metadata columns for this folder. */
-export async function columnsMenu(tab: Tab) {
+export async function columnsMenu(tab: Tab, at?: Point) {
   const key = tab.columnsKey;
   const current = tab.columns;
   const set = (ids: string[] | null) => {
@@ -300,5 +301,5 @@ export async function columnsMenu(tab: Tab) {
     }),
   );
   const menu = await Menu.new({ items });
-  await menu.popup();
+  await menu.popup(at ? new LogicalPosition(at.x, at.y) : undefined);
 }

@@ -1497,6 +1497,7 @@ dependencies = [
  "grep-matcher",
  "grep-regex",
  "grep-searcher",
+ "gtk",
  "hmac",
  "ignore",
  "image",

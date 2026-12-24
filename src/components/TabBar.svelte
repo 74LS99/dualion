@@ -79,7 +79,7 @@
       oncontextmenu={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        void tabMenu(s, i);
+        void tabMenu(s, i, { x: e.clientX, y: e.clientY });
       }}
       onpointerdown={(e) => {
         app.activeSide = side;

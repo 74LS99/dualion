@@ -137,7 +137,7 @@ export const commands: Command[] = [
   { id: 'goTo', label: 'cmd.goTo', run: () => (app.editPath = app.activeSide), keys: mac(['Mod+L', 'Mod+Shift+G'], ['Mod+L', 'Alt+D']), global: true },
   { id: 'drivesLeft', label: 'cmd.drivesLeft', run: () => (app.placesFor = 'left'), keys: ['Alt+F1'] },
   { id: 'drivesRight', label: 'cmd.drivesRight', run: () => (app.placesFor = 'right'), keys: ['Alt+F2'] },
-  { id: 'hotlist', label: 'cmd.hotlist', run: () => (app.placesFor = app.activeSide), keys: ['Mod+D'] },
+  { id: 'hotlist', label: 'cmd.hotlist', run: A.hotlistOpen, keys: ['Mod+D'] },
   { id: 'addHotlist', label: 'cmd.addHotlist', run: A.addToHotlist, keys: ['Mod+Shift+D'] },
   { id: 'manageHotlist', label: 'cmd.manageHotlist', run: A.hotlistManage },
   { id: 'newTab', label: 'cmd.newTab', run: () => A.newTab(), keys: ['Mod+T'] },

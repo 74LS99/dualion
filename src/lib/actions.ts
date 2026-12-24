@@ -918,8 +918,12 @@ export async function about() {
   await openDialog(AboutDialog, {});
 }
 
+export async function hotlistOpen() {
+  await openDialog(HotlistDialog, { mode: 'pick' });
+}
+
 export async function hotlistManage() {
-  await openDialog(HotlistDialog, {});
+  await openDialog(HotlistDialog, { mode: 'manage' });
 }
 
 export async function addToHotlist() {
