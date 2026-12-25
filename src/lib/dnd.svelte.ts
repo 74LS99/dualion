@@ -3,7 +3,7 @@
 
 import { api } from './api';
 import { childLoc, sameLoc } from './paths';
-import { isMac } from './platform';
+import { isMac, isWindows } from './platform';
 import { app, type SideName } from './state/app.svelte';
 import { settings } from './state/settings.svelte';
 import { showError } from './state/ui.svelte';
@@ -144,10 +144,14 @@ export async function endDrag() {
   }
 }
 
-/** Files dropped from the OS (Finder / Explorer). Position is in physical pixels. */
+/**
+ * Files dropped from the OS (Finder / Explorer). Windows reports the drop
+ * position in device pixels; GTK and Cocoa already use CSS/layout pixels
+ * (dividing those by the display scale would land in the other panel).
+ */
 export function dropPaths(paths: string[], pos: { x: number; y: number }) {
   if (!paths.length) return;
-  const scale = window.devicePixelRatio || 1;
+  const scale = isWindows ? window.devicePixelRatio || 1 : 1;
   const target = targetAt(pos.x / scale, pos.y / scale) ?? { side: app.activeSide, entryKey: null };
   const dest = destOf(target);
   if (!dest) return;
