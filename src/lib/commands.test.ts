@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { assignShortcut, command, commandForCombo, comboOf, handleKey, keysOf, removeShortcut, resetShortcuts } from './commands';
-import { isMac } from './platform';
+import { isLinux, isMac } from './platform';
 import { settings } from './state/settings.svelte';
 
 const key = (init: Partial<KeyboardEvent>) =>
@@ -39,6 +39,18 @@ describe('keymap', () => {
     expect(commandForCombo('Mod+F4')?.id).toBe('sortExt');
     expect(commandForCombo('Mod+F5')?.id).toBe('sortDate');
     expect(commandForCombo('Mod+F6')?.id).toBe('sortSize');
+  });
+
+  it('puts the Linux sort shortcuts on Ctrl+Alt+1–4 to avoid KDE desktop switching', () => {
+    if (!isLinux) return;
+    expect(keysOf(command('sortName'))[0]).toBe('Mod+Alt+1');
+    expect(keysOf(command('sortExt'))[0]).toBe('Mod+Alt+2');
+    expect(keysOf(command('sortDate'))[0]).toBe('Mod+Alt+3');
+    expect(keysOf(command('sortSize'))[0]).toBe('Mod+Alt+4');
+    expect(commandForCombo('Mod+Alt+1')?.id).toBe('sortName');
+    expect(commandForCombo('Mod+Alt+2')?.id).toBe('sortExt');
+    expect(commandForCombo('Mod+Alt+3')?.id).toBe('sortDate');
+    expect(commandForCombo('Mod+Alt+4')?.id).toBe('sortSize');
   });
 
   it('normalizes key events (letters by layout, digits by position)', () => {

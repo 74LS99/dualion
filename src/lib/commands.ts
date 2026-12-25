@@ -4,7 +4,7 @@
 
 import * as A from './actions';
 import { t } from './i18n/index.svelte';
-import { isMac, isWindows } from './platform';
+import { isLinux, isMac, isWindows } from './platform';
 import { app } from './state/app.svelte';
 import { settings } from './state/settings.svelte';
 import { undo } from './state/history.svelte';
@@ -27,6 +27,9 @@ export interface Command {
 
 const both = (k: string[]) => k;
 const mac = (m: string[], w: string[]) => (isMac ? m : w);
+/** KDE Plasma reserves Ctrl+F1–F4 (switch desktop), so Linux puts Ctrl+Alt+1–4 first. */
+const sortKeys = (n: number, fallback: string) =>
+  isMac ? [`Mod+Alt+${n}`] : isLinux ? [`Mod+Alt+${n}`, fallback] : [fallback];
 
 export const commands: Command[] = [
   // Function keys (classic two-panel layout)
@@ -114,10 +117,10 @@ export const commands: Command[] = [
   { id: 'viewList', label: 'cmd.viewList', run: () => A.setView('list'), keys: ['Mod+2', ...(isWindows ? ['Ctrl+F1'] : [])], checked: () => app.panel.view === 'list' },
   { id: 'viewIcons', label: 'cmd.viewIcons', run: () => A.setView('icons'), keys: ['Mod+3'], checked: () => app.panel.view === 'icons' },
   { id: 'viewThumbs', label: 'cmd.viewThumbs', run: () => A.setView('thumbs'), keys: ['Mod+4'], checked: () => app.panel.view === 'thumbs' },
-  { id: 'sortName', label: 'cmd.sortName', run: () => A.setSort('name'), keys: mac(['Mod+Alt+1'], ['Ctrl+F3']), checked: () => app.panel.sortKey === 'name' },
-  { id: 'sortExt', label: 'cmd.sortExt', run: () => A.setSort('ext'), keys: mac(['Mod+Alt+2'], ['Ctrl+F4']), checked: () => app.panel.sortKey === 'ext' },
-  { id: 'sortDate', label: 'cmd.sortDate', run: () => A.setSort('mtime'), keys: mac(['Mod+Alt+3'], ['Ctrl+F5']), checked: () => app.panel.sortKey === 'mtime' },
-  { id: 'sortSize', label: 'cmd.sortSize', run: () => A.setSort('size'), keys: mac(['Mod+Alt+4'], ['Ctrl+F6']), checked: () => app.panel.sortKey === 'size' },
+  { id: 'sortName', label: 'cmd.sortName', run: () => A.setSort('name'), keys: sortKeys(1, 'Ctrl+F3'), checked: () => app.panel.sortKey === 'name' },
+  { id: 'sortExt', label: 'cmd.sortExt', run: () => A.setSort('ext'), keys: sortKeys(2, 'Ctrl+F4'), checked: () => app.panel.sortKey === 'ext' },
+  { id: 'sortDate', label: 'cmd.sortDate', run: () => A.setSort('mtime'), keys: sortKeys(3, 'Ctrl+F5'), checked: () => app.panel.sortKey === 'mtime' },
+  { id: 'sortSize', label: 'cmd.sortSize', run: () => A.setSort('size'), keys: sortKeys(4, 'Ctrl+F6'), checked: () => app.panel.sortKey === 'size' },
   { id: 'sortReverse', label: 'cmd.sortReverse', run: () => (app.panel.sortDesc = !app.panel.sortDesc), checked: () => app.panel.sortDesc },
   { id: 'toggleHidden', label: 'cmd.toggleHidden', run: () => (settings.showHidden = !settings.showHidden), keys: mac(['Mod+Shift+.'], ['Mod+H']), checked: () => settings.showHidden },
   { id: 'toggleToolbar', label: 'cmd.toggleToolbar', run: () => (settings.toolbar = !settings.toolbar), checked: () => settings.toolbar },

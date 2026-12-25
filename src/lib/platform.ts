@@ -12,6 +12,7 @@ function detect(): Platform {
 export const platform: Platform = detect();
 export const isMac = platform === 'macos';
 export const isWindows = platform === 'windows';
+export const isLinux = platform === 'linux';
 
 /** Display form of a shortcut ("Mod+Shift+N" -> "⇧⌘N" on macOS, "Ctrl+Shift+N" elsewhere). */
 export function shortcutLabel(combo: string): string {
