@@ -9,6 +9,7 @@ pub mod office;
 pub mod psd;
 pub mod rtf;
 pub mod sheet;
+pub mod stl;
 
 use crate::error::{AppError, AppResult};
 use image::DynamicImage;
@@ -87,6 +88,8 @@ pub fn extract_image(path: &Path, max_px: u32) -> Option<DynamicImage> {
         cdr::image(path, max_px)
     } else if ext == "clip" {
         embedded::largest_image(path, embedded::Scan::Head(256 << 20))
+    } else if ext == "stl" {
+        stl::image(path, max_px)
     } else if office::has_zip_thumbnail(ext) {
         office::zip_thumbnail(path, ext)
     } else {
@@ -97,7 +100,7 @@ pub fn extract_image(path: &Path, max_px: u32) -> Option<DynamicImage> {
 
 /// Formats where our extraction is at least as good as the OS (tried first).
 pub fn prefer_own(ext: &str) -> bool {
-    AFFINITY.contains(&ext) || ext == "clip" || ext == "cdr" || matches!(ext, "kra" | "krz" | "ora" | "sketch" | "procreate" | "3mf" | "xmind")
+    AFFINITY.contains(&ext) || ext == "clip" || ext == "cdr" || ext == "stl" || matches!(ext, "kra" | "krz" | "ora" | "sketch" | "procreate" | "3mf" | "xmind")
 }
 
 /// Whether a thumbnail could exist at all (avoids pointless work).

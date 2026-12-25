@@ -100,7 +100,7 @@ Autor: **Haluška** · Komunita: [Discord](https://discord.com/invite/DjnKfuYYgN
   - **dokumenty** (`.doc`, `.docx`, `.odt`, `.rtf`) s nadpisy, odrážkami a tabulkami,
   - **prezentace** (`.pptx`, `.odp`) se snímky,
   - **vzorník písem** (`.ttf`, `.otf`, `.woff`, `.woff2`),
-  - vykreslení **PSD/PSB** (bez Photoshopu), **Affinity** (`.af`, `.afphoto`, `.afdesign`, `.afpub`), **RAW** fotek, **CorelDRAW** (`.cdr`, staré i nové verze), Clip Studio, Krita, OpenRaster, Sketch, Procreate, XMind, 3MF, iWork, EPUB.
+  - vykreslení **PSD/PSB** (bez Photoshopu), **Affinity** (`.af`, `.afphoto`, `.afdesign`, `.afpub`), **RAW** fotek, **CorelDRAW** (`.cdr`, staré i nové verze), Clip Studio, Krita, OpenRaster, Sketch, Procreate, XMind, 3MF, **STL 3D modely**, iWork, EPUB.
 - Miniatury: macOS ImageIO + QuickLook, Windows shell a vlastní dekodéry; mezipaměť v paměti i na disku.
 
 ![Prohlížeč F3 se zvýrazněním syntaxe](docs/screenshots/viewer-code.png)

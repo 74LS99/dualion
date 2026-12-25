@@ -200,7 +200,7 @@ Author: **Haluška** · Community: [Discord](https://discord.com/invite/DjnKfuYY
     - **Affinity** files (`.af`, `.afphoto`, `.afdesign`, `.afpub`);
     - **RAW** photos;
     - **CorelDRAW** (`.cdr`, old RIFF and new ZIP-based versions);
-    - Clip Studio, Krita, OpenRaster, Sketch, Procreate, XMind, 3MF, iWork and EPUB.
+    - Clip Studio, Krita, OpenRaster, Sketch, Procreate, XMind, 3MF, STL 3D models, iWork and EPUB.
 - **Thumbnails:**
   - sources: ImageIO and QuickLook on macOS, the Windows shell, and custom decoders;
   - thumbnails are cached in memory and on disk.
