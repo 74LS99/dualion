@@ -185,23 +185,36 @@ function bindings(): Map<string, Command> {
   return bindingCache.map;
 }
 
+/** On Windows/Linux Ctrl and Mod are the same modifier; accept either spelling. */
+function equivalents(combo: string): string[] {
+  if (isMac) return [combo];
+  const out = [combo];
+  if (combo.startsWith('Mod+')) out.push(`Ctrl+${combo.slice(4)}`);
+  else if (combo.startsWith('Ctrl+')) out.push(`Mod+${combo.slice(5)}`);
+  return out;
+}
+
+function equivalent(a: string, b: string): boolean {
+  return equivalents(a).includes(b) || equivalents(b).includes(a);
+}
+
 /** Command currently bound to `combo`, if any. */
 export function commandForCombo(combo: string): Command | undefined {
-  return bindings().get(combo);
+  return lookup(combo);
 }
 
 /** Assigns `combo` to command `id`, taking it away from any other command. */
 export function assignShortcut(id: string, combo: string) {
   const km = { ...settings.keymap };
   const other = commandForCombo(combo);
-  if (other && other.id !== id) km[other.id] = keysOf(other).filter((k) => k !== combo);
-  const mine = keysOf(byId.get(id)).filter((k) => k !== combo);
+  if (other && other.id !== id) km[other.id] = keysOf(other).filter((k) => !equivalent(k, combo));
+  const mine = keysOf(byId.get(id)).filter((k) => !equivalent(k, combo));
   km[id] = [combo, ...mine];
   settings.keymap = km;
 }
 
 export function removeShortcut(id: string, combo: string) {
-  settings.keymap = { ...settings.keymap, [id]: keysOf(byId.get(id)).filter((k) => k !== combo) };
+  settings.keymap = { ...settings.keymap, [id]: keysOf(byId.get(id)).filter((k) => !equivalent(k, combo)) };
 }
 
 export function resetShortcuts(id?: string) {
@@ -262,10 +275,14 @@ export function comboOf(e: KeyboardEvent): string {
   return parts.join('+');
 }
 
-/** Ctrl+Tab on Windows/Linux is "Mod+Tab" after normalization; accept both spellings. */
+/** Resolves a key combo, accepting either Ctrl or Mod on Windows/Linux. */
 function lookup(combo: string): Command | undefined {
   const b = bindings();
-  return b.get(combo) ?? (!isMac ? b.get(combo.replace(/^Mod\+/, 'Ctrl+')) : undefined);
+  for (const key of equivalents(combo)) {
+    const c = b.get(key);
+    if (c) return c;
+  }
+  return undefined;
 }
 
 export function isTextTarget(el: EventTarget | null): boolean {

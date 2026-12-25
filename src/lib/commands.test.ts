@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { assignShortcut, command, commandForCombo, comboOf, handleKey, keysOf, removeShortcut, resetShortcuts } from './commands';
+import { isMac } from './platform';
 import { settings } from './state/settings.svelte';
 
 const key = (init: Partial<KeyboardEvent>) =>
@@ -27,6 +28,17 @@ describe('keymap', () => {
     expect(commandForCombo('F7')).toBeUndefined();
     resetShortcuts('mkdir');
     expect(commandForCombo('F7')?.id).toBe('mkdir');
+  });
+
+  it('resolves Ctrl shortcuts to Mod bindings on Windows/Linux', () => {
+    if (isMac) return;
+    const ctrlF3 = comboOf(key({ ctrlKey: true, key: 'F3', code: 'F3' }));
+    expect(ctrlF3).toBe('Mod+F3');
+    expect(commandForCombo(ctrlF3)?.id).toBe('sortName');
+    expect(commandForCombo('Ctrl+F3')?.id).toBe('sortName');
+    expect(commandForCombo('Mod+F4')?.id).toBe('sortExt');
+    expect(commandForCombo('Mod+F5')?.id).toBe('sortDate');
+    expect(commandForCombo('Mod+F6')?.id).toBe('sortSize');
   });
 
   it('normalizes key events (letters by layout, digits by position)', () => {
