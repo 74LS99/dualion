@@ -868,6 +868,7 @@ export const sk: Record<Key, string> & Record<string, string> = {
   'settings.fontSize': 'Veľkosť písma',
   'settings.showHidden': 'Zobrazovať skryté súbory',
   'settings.showUp': 'Zobrazovať „..“ na prechod vyššie',
+  'settings.foldersByName': 'Priečinky vždy zoradiť A–Z (bez ohľadu na radenie)',
   'settings.functionBar': 'Zobrazovať lištu funkčných kláves',
   'settings.toolbar': 'Zobrazovať panel nástrojov',
   'settings.restoreSession': 'Po spustení obnoviť karty a priečinky',

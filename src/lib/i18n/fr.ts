@@ -848,6 +848,7 @@ export const fr: Record<Key, string> & Record<string, string> = {
   'settings.fontSize': 'Taille de police',
   'settings.showHidden': 'Afficher les fichiers cachés',
   'settings.showUp': 'Afficher « .. » pour remonter',
+  'settings.foldersByName': 'Trier toujours les dossiers de A à Z (ignorer le tri)',
   'settings.functionBar': 'Afficher la barre des touches de fonction',
   'settings.toolbar': 'Afficher la barre d’outils',
   'settings.restoreSession': 'Restaurer les onglets et dossiers au démarrage',

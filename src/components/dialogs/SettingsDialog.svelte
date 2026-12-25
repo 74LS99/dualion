@@ -196,6 +196,7 @@
       {:else if section === 'panels'}
         <label class="check"><input type="checkbox" bind:checked={settings.showHidden} /> {t('settings.showHidden')}</label>
         <label class="check"><input type="checkbox" bind:checked={settings.showUp} /> {t('settings.showUp')}</label>
+        <label class="check"><input type="checkbox" bind:checked={settings.foldersByName} /> {t('settings.foldersByName')}</label>
         <label class="check"><input type="checkbox" bind:checked={settings.alwaysShowTabs} /> {t('settings.alwaysShowTabs')}</label>
         <label class="check"><input type="checkbox" bind:checked={settings.driveBar} /> {t('settings.driveBar')}</label>
         <label class="check"><input type="checkbox" bind:checked={settings.metaColumns} /> {t('settings.metaColumns')}</label>

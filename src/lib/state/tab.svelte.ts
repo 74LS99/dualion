@@ -248,7 +248,7 @@ export class Tab {
           return m ? col.value(m) : undefined;
         }
       : undefined;
-    return this.location.kind === 'drives' ? list : sortEntries(list, key, this.sortDesc, localeTag(), this.dirSizes, metaValue);
+    return this.location.kind === 'drives' ? list : sortEntries(list, key, this.sortDesc, localeTag(), this.dirSizes, metaValue, settings.foldersByName);
   }
 
   get title(): string {

@@ -23,6 +23,7 @@ export function sortEntries(
   locale: string,
   dirSizes?: ReadonlyMap<string, number>,
   metaValue?: (e: Entry) => number | string | undefined,
+  foldersByName = false,
 ): Entry[] {
   const c = collator(locale);
   const byName = (a: Entry, b: Entry) => c.compare(a.name, b.name) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
@@ -55,14 +56,16 @@ export function sortEntries(
       } else fileCmp = byName;
   }
   let dirCmp: (a: Entry, b: Entry) => number = byName;
-  if (key === 'mtime') dirCmp = fileCmp;
-  if (key === 'size' && dirSizes && dirSizes.size > 0) {
-    dirCmp = (a, b) => (dirSizes.get(a.key) ?? -1) - (dirSizes.get(b.key) ?? -1) || byName(a, b);
+  if (!foldersByName) {
+    if (key === 'mtime') dirCmp = fileCmp;
+    if (key === 'size' && dirSizes && dirSizes.size > 0) {
+      dirCmp = (a, b) => (dirSizes.get(a.key) ?? -1) - (dirSizes.get(b.key) ?? -1) || byName(a, b);
+    }
   }
   dirs.sort(dirCmp);
   files.sort(fileCmp);
   if (desc) {
-    dirs.reverse();
+    if (!foldersByName) dirs.reverse();
     files.reverse();
   }
   return dirs.concat(files);

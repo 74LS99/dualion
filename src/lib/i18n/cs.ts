@@ -864,6 +864,7 @@ export const cs: Record<Key, string> & Record<string, string> = {
   'settings.fontSize': 'Velikost písma',
   'settings.showHidden': 'Zobrazovat skryté soubory',
   'settings.showUp': 'Zobrazovat „..“ pro přechod nahoru',
+  'settings.foldersByName': 'Složky vždy řadit A–Z (bez ohledu na řazení)',
   'settings.functionBar': 'Zobrazovat lištu funkčních kláves',
   'settings.toolbar': 'Zobrazovat panel nástrojů',
   'settings.restoreSession': 'Při spuštění obnovit karty a složky',

@@ -848,6 +848,7 @@ export const pt: Record<Key, string> & Record<string, string> = {
   'settings.fontSize': 'Tamanho da fonte',
   'settings.showHidden': 'Mostrar arquivos ocultos',
   'settings.showUp': 'Mostrar “..” para subir',
+  'settings.foldersByName': 'Ordenar sempre as pastas de A a Z (ignorar a ordenação)',
   'settings.functionBar': 'Mostrar barra de teclas de função',
   'settings.toolbar': 'Mostrar barra de ferramentas',
   'settings.restoreSession': 'Restaurar abas e pastas ao iniciar',

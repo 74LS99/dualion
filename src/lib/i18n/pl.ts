@@ -868,6 +868,7 @@ export const pl: Record<Key, string> & Record<string, string> = {
   'settings.fontSize': 'Rozmiar czcionki',
   'settings.showHidden': 'Pokazuj ukryte pliki',
   'settings.showUp': 'Pokazuj „..” do przejścia wyżej',
+  'settings.foldersByName': 'Zawsze sortuj foldery A–Z (niezależnie od sortowania)',
   'settings.functionBar': 'Pokazuj pasek klawiszy funkcyjnych',
   'settings.toolbar': 'Pokazuj pasek narzędzi',
   'settings.restoreSession': 'Przywracaj karty i foldery przy starcie',

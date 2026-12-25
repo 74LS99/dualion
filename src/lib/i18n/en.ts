@@ -867,6 +867,7 @@ export const en = {
   'settings.fontSize': 'Font size',
   'settings.showHidden': 'Show hidden files',
   'settings.showUp': 'Show “..” to go up',
+  'settings.foldersByName': 'Always sort folders A–Z (ignore sort order)',
   'settings.functionBar': 'Show function key bar',
   'settings.toolbar': 'Show toolbar',
   'settings.restoreSession': 'Restore tabs and folders on start',

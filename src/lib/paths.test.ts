@@ -68,4 +68,16 @@ describe('sorting', () => {
     const list = [entry('a', { size: 5 }), entry('b', { size: 50 }), entry('d', { isDir: true })];
     expect(sortEntries(list, 'size', true, 'en-US').map((e) => e.name)).toEqual(['d', 'b', 'a']);
   });
+
+  it('keeps folders A-Z regardless of sort key and direction when enabled', () => {
+    const list = [
+      entry('Zeta', { isDir: true, mtime: 1, size: 999 }),
+      entry('alpha', { isDir: true, mtime: 9, size: 1 }),
+      entry('b', { size: 5, mtime: 2 }),
+      entry('a', { size: 50, mtime: 8 }),
+    ];
+    expect(sortEntries(list, 'size', true, 'en-US', undefined, undefined, true).map((e) => e.name)).toEqual(['alpha', 'Zeta', 'a', 'b']);
+    expect(sortEntries(list, 'mtime', false, 'en-US', undefined, undefined, true).map((e) => e.name)).toEqual(['alpha', 'Zeta', 'b', 'a']);
+    expect(sortEntries(list, 'name', true, 'en-US', undefined, undefined, true).map((e) => e.name)).toEqual(['alpha', 'Zeta', 'b', 'a']);
+  });
 });

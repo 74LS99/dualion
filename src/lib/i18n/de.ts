@@ -848,6 +848,7 @@ export const de: Record<Key, string> & Record<string, string> = {
   'settings.fontSize': 'Schriftgröße',
   'settings.showHidden': 'Versteckte Dateien zeigen',
   'settings.showUp': '„..“ zum Wechseln nach oben zeigen',
+  'settings.foldersByName': 'Ordner immer A–Z sortieren (unabhängig von der Sortierung)',
   'settings.functionBar': 'Funktionstastenleiste zeigen',
   'settings.toolbar': 'Symbolleiste zeigen',
   'settings.restoreSession': 'Tabs und Ordner beim Start wiederherstellen',

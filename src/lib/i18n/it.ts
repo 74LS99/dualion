@@ -848,6 +848,7 @@ export const it: Record<Key, string> & Record<string, string> = {
   'settings.fontSize': 'Dimensione carattere',
   'settings.showHidden': 'Mostra file nascosti',
   'settings.showUp': 'Mostra “..” per salire',
+  'settings.foldersByName': 'Ordina sempre le cartelle A–Z (ignora l’ordinamento)',
   'settings.functionBar': 'Mostra barra tasti funzione',
   'settings.toolbar': 'Mostra barra degli strumenti',
   'settings.restoreSession': 'Ripristina schede e cartelle all’avvio',

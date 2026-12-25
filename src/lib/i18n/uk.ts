@@ -868,6 +868,7 @@ export const uk: Record<Key, string> & Record<string, string> = {
   'settings.fontSize': 'Розмір шрифту',
   'settings.showHidden': 'Показувати приховані файли',
   'settings.showUp': 'Показувати «..» для переходу вгору',
+  'settings.foldersByName': 'Завжди сортувати папки від A до Z (незалежно від сортування)',
   'settings.functionBar': 'Показувати панель функціональних клавіш',
   'settings.toolbar': 'Показувати панель інструментів',
   'settings.restoreSession': 'Відновлювати вкладки й папки під час запуску',

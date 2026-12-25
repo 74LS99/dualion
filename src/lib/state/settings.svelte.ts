@@ -23,6 +23,8 @@ export interface Settings {
   toolbarLarge: boolean;
   showHidden: boolean;
   showUp: boolean;
+  /** Keep folders in A–Z order regardless of sort key or direction. */
+  foldersByName: boolean;
   /** Show the tab bar even with a single tab. */
   alwaysShowTabs: boolean;
   /** Drive buttons above each panel. */
@@ -102,6 +104,7 @@ export const defaultSettings = (): Settings => ({
   toolbarLarge: false,
   showHidden: false,
   showUp: true,
+  foldersByName: false,
   alwaysShowTabs: true,
   driveBar: true,
   metaColumns: true,
