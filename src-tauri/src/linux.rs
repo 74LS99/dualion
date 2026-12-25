@@ -265,6 +265,37 @@ pub fn show_properties(path: &str) -> AppResult<()> {
     .map_err(|_| AppError::unsupported("The file manager cannot show properties"))
 }
 
+/// The file type's registered applications in a GTK app chooser, like the
+/// "Open With" dialog in Dolphin. Must run on the GTK main thread.
+pub fn open_with_dialog(window: &tauri::WebviewWindow, path: &str, title: &str) -> AppResult<()> {
+    use gtk::prelude::*;
+
+    let parent = window.gtk_window().map_err(|e| AppError::other(e.to_string()))?;
+    let file = gtk::gio::File::for_path(path);
+    let dialog = gtk::AppChooserDialog::new(
+        Some(&parent),
+        gtk::DialogFlags::MODAL | gtk::DialogFlags::DESTROY_WITH_PARENT,
+        &file,
+    );
+    if !title.trim().is_empty() {
+        dialog.set_title(title);
+    }
+    dialog.set_default_size(460, 500);
+    let uri = file_uri(path);
+    dialog.connect_response(move |dialog, response| {
+        if matches!(response, gtk::ResponseType::Accept | gtk::ResponseType::Ok | gtk::ResponseType::Yes) {
+            if let Some(app) = dialog.app_info() {
+                if let Err(e) = app.launch_uris(&[uri.as_str()], None::<&gtk::gio::AppLaunchContext>) {
+                    eprintln!("open with: {e}");
+                }
+            }
+        }
+        dialog.close();
+    });
+    dialog.show_all();
+    Ok(())
+}
+
 /// Mounts a disk image with udisks (no root needed); returns the mount point.
 pub fn mount_image(path: &str) -> AppResult<String> {
     let out = run("udisksctl", &["loop-setup", "--read-only", "--no-user-interaction", "-f", path], Duration::from_secs(30))?;

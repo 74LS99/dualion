@@ -374,6 +374,33 @@ pub fn open_with(path: String, app: String) -> AppResult<()> {
     platform::open_with(&path, &app)
 }
 
+/// Linux: the file type's registered applications in a native app chooser.
+#[tauri::command]
+pub fn open_with_dialog(window: tauri::WebviewWindow, path: String, title: Option<String>) -> AppResult<()> {
+    #[cfg(target_os = "linux")]
+    {
+        let title = title.filter(|t| !t.trim().is_empty()).unwrap_or_else(|| "Open With".into());
+        let w = window.clone();
+        window
+            .run_on_main_thread(move || {
+                let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    crate::linux::open_with_dialog(&w, &path, &title)
+                }));
+                match r {
+                    Ok(Err(e)) => eprintln!("open with dialog: {e}"),
+                    Err(_) => eprintln!("open with dialog: panicked"),
+                    Ok(Ok(())) => {}
+                }
+            })
+            .map_err(|e| AppError::other(e.to_string()))
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (window, path, title);
+        Err(AppError::unsupported("Not supported here"))
+    }
+}
+
 #[tauri::command]
 pub fn quick_look(path: String) -> AppResult<()> {
     platform::quick_look(&path)

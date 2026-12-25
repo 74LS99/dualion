@@ -216,6 +216,7 @@ pub fn run() {
             commands::clipboard_clear,
             commands::shell_menu,
             commands::open_with_apps,
+            commands::open_with_dialog,
             commands::network_connect,
             commands::store_load,
             commands::store_save,

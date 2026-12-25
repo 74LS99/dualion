@@ -68,6 +68,7 @@ export const api = {
   shellMenu: (paths: string[], allDirs: boolean, title: string, items: { id: string; label?: string; enabled?: boolean }[]) =>
     invoke<string | null>('shell_menu', { paths, allDirs, title, items }),
   openWithApps: (path: string) => invoke<{ name: string; path: string; default: boolean; icon: number[] }[]>('open_with_apps', { path }),
+  openWithDialog: (path: string, title?: string) => invoke<void>('open_with_dialog', { path, title: title ?? null }),
   networkConnect: (host: string, share: string | null) => invoke<string>('network_connect', { host, share }),
   clipboardText: () => invoke<string>('clipboard_text'),
   clipboardFiles: () => invoke<{ paths: string[]; cut: boolean }>('clipboard_files'),

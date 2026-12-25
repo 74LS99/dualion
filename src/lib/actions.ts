@@ -10,7 +10,7 @@ import { trackJob } from './progress';
 import { formatSize } from './format';
 import { localeTag, t, what } from './i18n/index.svelte';
 import { baseName, childLoc, dirName, isArchiveName, isDiskImage, isResults, joinLocal, locPath, sameLoc, stemOf, extOf } from './paths';
-import { isMac, isWindows, shortcutLabel } from './platform';
+import { isLinux, isMac, isWindows, shortcutLabel } from './platform';
 import { links } from './links';
 import { app, Side, type FileClipboard, type SideName } from './state/app.svelte';
 import { settings } from './state/settings.svelte';
@@ -480,6 +480,14 @@ export async function openWith() {
   const tab = app.panel;
   const e = tab.current;
   if (!e || e.flags & F.UP) return;
+  if (isLinux) {
+    try {
+      await api.openWithDialog(await localPathOf(tab, e, true), t('prompt.openWith'));
+    } catch (err) {
+      showError(err);
+    }
+    return;
+  }
   const picked = await openFileDialog({
     title: t('prompt.openWith'),
     defaultPath: isMac ? '/Applications' : 'C:\\Program Files',
