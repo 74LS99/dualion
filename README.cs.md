@@ -6,6 +6,8 @@ Rychlý dvoupanelový správce souborů pro **Windows**, **macOS** a **Linux** v
 
 Autor: **Haluška** · Komunita: [Discord](https://discord.com/invite/DjnKfuYYgN)
 
+> Tento repozitář je fork [Halusak/dualion](https://github.com/Halusak/dualion), který spravuje [74LS99](https://github.com/74LS99). Původní autor je Haluška; změny od forku jsou uvedené v git historii.
+
 ![Dualion – dva panely s kartami, lištou disků a metadatovými sloupci](docs/screenshots/main.png)
 
 ## Obsah
@@ -184,7 +186,7 @@ Každé vzdálené úložiště se v panelu otevře jako složka. Kopírování 
 
 ## Instalace na Linuxu
 
-Ke stažení v [Releases](https://github.com/Halusak/dualion/releases):
+Ke stažení v [Releases](https://github.com/74LS99/dualion/releases):
 
 - **Debian, Ubuntu, Mint…:** `sudo apt install ./Dualion_<verze>_amd64.deb`
 - **Arch Linux:** stáhněte `PKGBUILD` do prázdné složky a spusťte `makepkg -si`

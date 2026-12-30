@@ -5,7 +5,7 @@ use crate::error::{AppError, AppResult};
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
 
-const LATEST: &str = "https://api.github.com/repos/Halusak/dualion/releases/latest";
+const LATEST: &str = "https://api.github.com/repos/74LS99/dualion/releases/latest";
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]

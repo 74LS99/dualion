@@ -6,6 +6,8 @@ A fast dual-pane file manager for **Windows**, **macOS** and **Linux** in the sp
 
 Author: **Haluška** · Community: [Discord](https://discord.com/invite/DjnKfuYYgN)
 
+> This repository is a fork of [Halusak/dualion](https://github.com/Halusak/dualion) maintained by [74LS99](https://github.com/74LS99). The original author is Haluška; the changes made in this fork are listed in the git history.
+
 ![Dualion: two panes with tabs, drive bar and metadata columns](docs/screenshots/main.png)
 
 ## Contents
@@ -350,7 +352,7 @@ Every remote place opens in a panel like a folder. Copying (also directly betwee
 
 ## Installing on Linux
 
-Download from [Releases](https://github.com/Halusak/dualion/releases):
+Download from [Releases](https://github.com/74LS99/dualion/releases):
 
 - **Debian, Ubuntu, Mint…:** `sudo apt install ./Dualion_<version>_amd64.deb`
 - **Arch Linux:** download `PKGBUILD` into an empty folder and run `makepkg -si`
