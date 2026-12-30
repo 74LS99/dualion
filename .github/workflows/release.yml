@@ -166,10 +166,14 @@ jobs:
           }
           rid="$(find_release)"
           if [ -z "$rid" ]; then
-            gh release create "$TAG" --draft --title "Dualion ${TAG#v}" \
-              --notes "Automated build of $TAG. Edit these notes before publishing." \
-              --repo "$repo"
-            rid="$(find_release)"
+            # Create the draft through the API: older gh versions turn
+            # `gh release create --draft` into an "untagged-..." draft.
+            rid="$(gh api --method POST "repos/$repo/releases" \
+              -f "tag_name=$TAG" \
+              -f "name=Dualion ${TAG#v}" \
+              -F draft=true \
+              -f "body=Automated build of $TAG. Edit these notes before publishing." \
+              --jq .id)"
           fi
           [ -n "$rid" ] || { echo "could not find or create the release for $TAG"; exit 1; }
           echo "release id: $rid"
