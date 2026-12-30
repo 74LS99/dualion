@@ -112,7 +112,9 @@ jobs:
           # makepkg refuses to run as root
           useradd -m builder
           chown -R builder:builder .
-          su - builder -c "cd '${PWD}' && makepkg --noconfirm --noprogressbar"
+          # --nodeps: package() only repacks the prebuilt .deb, so the runtime
+          # dependencies don't need to be installed (or a synced pacman DB) here.
+          su - builder -c "cd '${PWD}' && makepkg --noconfirm --noprogressbar --nodeps"
           mkdir -p out
           mv duelion-bin-*.pkg.tar.zst out/
           cp PKGBUILD.release out/PKGBUILD
