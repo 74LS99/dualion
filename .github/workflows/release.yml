@@ -116,7 +116,7 @@ jobs:
           # dependencies don't need to be installed (or a synced pacman DB) here.
           su - builder -c "cd '${PWD}' && makepkg --noconfirm --noprogressbar --nodeps"
           mkdir -p out
-          mv duelion-bin-*.pkg.tar.zst out/
+          mv dualion-bin-*.pkg.tar.zst out/
           cp PKGBUILD.release out/PKGBUILD
       - uses: actions/upload-artifact@v4
         with:
