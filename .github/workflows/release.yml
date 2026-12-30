@@ -160,12 +160,18 @@ jobs:
         run: |
           set -euo pipefail
           repo="$GITHUB_REPOSITORY"
-          rid="$(gh api "repos/$repo/releases?per_page=100" --jq ".[] | select(.tag_name == \"$TAG\") | .id" | head -n1 || true)"
+          find_release() {
+            gh api "repos/$repo/releases?per_page=100" \
+              --jq ".[] | select(.tag_name == \"$TAG\") | .id" | head -n1 || true
+          }
+          rid="$(find_release)"
           if [ -z "$rid" ]; then
-            rid="$(gh release create "$TAG" --draft --title "Dualion ${TAG#v}" \
-                     --notes "Automated build of $TAG. Edit these notes before publishing." \
-                     --repo "$repo" --json databaseId --jq .databaseId)"
+            gh release create "$TAG" --draft --title "Dualion ${TAG#v}" \
+              --notes "Automated build of $TAG. Edit these notes before publishing." \
+              --repo "$repo"
+            rid="$(find_release)"
           fi
+          [ -n "$rid" ] || { echo "could not find or create the release for $TAG"; exit 1; }
           echo "release id: $rid"
           for f in dist/*; do
             name="$(basename "$f")"
