@@ -4,6 +4,7 @@
   let {
     title = '',
     width = 460,
+    fit = false,
     onclose,
     onsubmit,
     children,
@@ -15,6 +16,8 @@
   }: {
     title?: string;
     width?: number;
+    /** Shrink the dialog to the width of its content instead of using a fixed width. */
+    fit?: boolean;
     onclose: () => void;
     onsubmit?: () => void;
     children: Snippet;
@@ -130,7 +133,9 @@
     tabindex="-1"
     bind:this={dialog}
     data-dialog={name}
-    style={fill ? '' : `width: min(${width}px, calc(100vw - 32px)); translate: ${dx}px ${dy}px`}
+    style={fill
+      ? ''
+      : `${fit ? 'width: fit-content; max-width: calc(100vw - 32px)' : `width: min(${width}px, calc(100vw - 32px))`}; translate: ${dx}px ${dy}px`}
     onkeydown={onKey}
   >
     {#if title}

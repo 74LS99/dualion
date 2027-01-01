@@ -90,7 +90,7 @@
   }
 </script>
 
-<Modal title={t('cmd.hotlist')} width={620} onclose={() => close(null)} onkey={pickKey}>
+<Modal title={t('cmd.hotlist')} width={620} fit={mode === 'pick'} onclose={() => close(null)} onkey={pickKey}>
   {#if !settings.hotlist.length}
     <p class="muted">{t('place.noFavorites')}</p>
   {/if}
