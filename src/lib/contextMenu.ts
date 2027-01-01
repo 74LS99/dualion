@@ -4,6 +4,7 @@ import { CheckMenuItem, IconMenuItem, Menu, MenuItem, PredefinedMenuItem, Submen
 import { LogicalPosition } from '@tauri-apps/api/dpi';
 import { META_COLUMNS } from './columns';
 import { api } from './api';
+import { runCustomCommand } from './actions';
 import { command, menuAccel, run, shortcutOf } from './commands';
 import { t } from './i18n/index.svelte';
 import { childLoc, dirName, isArchiveName, isDiskImage, isResults } from './paths';
@@ -96,6 +97,7 @@ export async function entryMenu(tab: Tab, at?: Point) {
   const single = items.length === 1;
   const isFile = single && !items[0].isDir;
   const archive = items.some((x) => !x.isDir && isArchiveName(x.name));
+  const custom = await customCommandsMenu();
   if (isWindows && local) {
     const dualion: Spec[] = [
       { cmd: 'view', enabled: isFile },
@@ -121,6 +123,7 @@ export async function entryMenu(tab: Tab, at?: Point) {
   const specs: Spec[] = [
     { cmd: 'open' },
     { cmd: 'openWith', enabled: single && !!e && !(e.flags & F.UP) },
+    ...(custom ? [{ item: custom } as Spec] : []),
     ...(e && e.flags & F.PACKAGE ? [{ cmd: 'showPackage' } as Spec] : []),
     'sep',
     { cmd: 'view', enabled: isFile },
@@ -167,6 +170,16 @@ async function openWithMenu(path: string): Promise<Submenu> {
 }
 
 /** macOS: Finder's layout first, Dualion's own commands below. */
+async function customCommandsMenu(): Promise<Submenu | null> {
+  const list = settings.customCommands.filter((c) => c.name.trim() || c.command.trim());
+  if (!list.length) return null;
+  const items: Item[] = [];
+  for (const c of list) {
+    items.push(await MenuItem.new({ text: c.name.trim() || c.command.trim(), action: () => void runCustomCommand(c.id) }));
+  }
+  return Submenu.new({ text: t('ctx.customCommands'), items });
+}
+
 async function finderSpecs(
   tab: Tab,
   f: { writable: boolean; local: boolean; single: boolean; isFile: boolean; archive: boolean },
@@ -174,9 +187,11 @@ async function finderSpecs(
   const items = tab.targets();
   const e = items[0];
   const loc = f.single && e && !(e.flags & F.UP) ? childLoc(tab.location, e) : null;
+  const custom = await customCommandsMenu();
   return [
     { cmd: 'open' },
     ...(loc?.kind === 'local' ? [{ item: await openWithMenu(loc.path) } as Spec] : []),
+    ...(custom ? [{ item: custom } as Spec] : []),
     ...(e && e.flags & F.PACKAGE ? [{ cmd: 'showPackage' } as Spec] : []),
     'sep',
     { cmd: 'delete', label: settings.useTrash ? t('ctx.trash') : undefined, enabled: f.writable },

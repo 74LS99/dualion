@@ -1,5 +1,6 @@
 import type { Lang } from '../i18n/index.svelte';
 import type { SizeFormat } from '../format';
+import type { CustomCommand } from '../customCommands';
 import type { Location, Rule, SortKey, ViewMode } from '../types';
 
 export interface HotlistItem {
@@ -85,6 +86,7 @@ export interface Settings {
   showAttrs: boolean;
   /** Attributes as a number (octal permissions, hex Windows attributes). */
   attrsNumeric: boolean;
+  customCommands: CustomCommand[];
   hotlist: HotlistItem[];
   split: number;
   /** User overrides of keyboard shortcuts: command id -> combos. */
@@ -144,6 +146,7 @@ export const defaultSettings = (): Settings => ({
   unmarkAfterOpen: true,
   showAttrs: false,
   attrsNumeric: false,
+  customCommands: [],
   hotlist: [],
   split: 0.5,
   keymap: {},
@@ -165,6 +168,15 @@ export function applySettings(saved: Partial<Settings> | null) {
   if (!saved.rightMetaWidths) settings.rightMetaWidths = { ...settings.metaWidths };
   settings.rules = { ...d.rules, ...(saved.rules && typeof saved.rules === 'object' ? saved.rules : {}) };
   if (!Array.isArray(settings.rules.list)) settings.rules.list = [];
+  settings.customCommands = (Array.isArray(settings.customCommands) ? settings.customCommands : [])
+    .filter((c) => c && typeof c === 'object')
+    .map((c, i) => ({
+      id: typeof c.id === 'string' && c.id ? c.id : `cmd-${i}`,
+      name: typeof c.name === 'string' ? c.name : '',
+      command: typeof c.command === 'string' ? c.command : '',
+      info: typeof c.info === 'string' ? c.info : '',
+      silent: !!c.silent,
+    }));
   settings.semantic = { ...d.semantic, ...(saved.semantic && typeof saved.semantic === 'object' ? saved.semantic : {}) };
   settings.index = { ...d.index, ...(saved.index && typeof saved.index === 'object' ? saved.index : {}) };
   if (saved.keymap && typeof saved.keymap === 'object' && !Array.isArray(saved.keymap)) {

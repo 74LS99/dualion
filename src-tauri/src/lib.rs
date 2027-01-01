@@ -229,6 +229,7 @@ pub fn run() {
             commands::open_url,
             commands::qr_svg,
             commands::open_terminal,
+            commands::run_command,
             commands::edit_file,
             commands::open_with,
             commands::quick_look,

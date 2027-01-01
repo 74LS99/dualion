@@ -100,6 +100,28 @@ fn spawn(cmd: &mut Command) -> AppResult<()> {
     cmd.spawn().map(|_| ()).map_err(|e| AppError::other(format!("{e}")))
 }
 
+/// Runs a user-defined command through the platform shell in the background.
+pub fn run_command(command: &str, cwd: Option<&str>) -> AppResult<()> {
+    let mut cmd = {
+        #[cfg(windows)]
+        {
+            let mut c = Command::new("cmd");
+            c.args(["/C", command]);
+            c
+        }
+        #[cfg(not(windows))]
+        {
+            let mut c = Command::new("sh");
+            c.args(["-c", command]);
+            c
+        }
+    };
+    if let Some(dir) = cwd.map(str::trim).filter(|d| !d.is_empty()) {
+        cmd.current_dir(dir);
+    }
+    spawn(&mut cmd)
+}
+
 /// Opens a terminal in `dir`. `custom` may name an app (macOS: "iTerm",
 /// "Warp"…) or a command line with `{dir}` placeholder.
 pub fn open_terminal(dir: &str, custom: Option<&str>) -> AppResult<()> {

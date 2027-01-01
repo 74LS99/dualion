@@ -365,6 +365,14 @@ pub fn open_terminal(dir: String, custom: Option<String>) -> AppResult<()> {
 }
 
 #[tauri::command]
+pub fn run_command(command: String, cwd: Option<String>) -> AppResult<()> {
+    if command.trim().is_empty() {
+        return Err(AppError::invalid("Empty command"));
+    }
+    platform::run_command(&command, cwd.as_deref())
+}
+
+#[tauri::command]
 pub fn edit_file(path: String, editor: Option<String>) -> AppResult<()> {
     platform::edit_file(&path, editor.as_deref())
 }

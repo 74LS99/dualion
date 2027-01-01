@@ -10,6 +10,7 @@ import { trackJob } from './progress';
 import { formatSize } from './format';
 import { localeTag, t, what } from './i18n/index.svelte';
 import { baseName, childLoc, dirName, isArchiveName, isDiskImage, isResults, joinLocal, locPath, sameLoc, stemOf, extOf } from './paths';
+import { substituteCommand } from './customCommands';
 import { isLinux, isMac, isWindows, shortcutLabel } from './platform';
 import { links } from './links';
 import { app, Side, type FileClipboard, type SideName } from './state/app.svelte';
@@ -1042,6 +1043,41 @@ export function markCurrentAndMove(tab: Tab, delta: number) {
 
 export function isUp(e: Entry | undefined) {
   return !e || e.key === UP_ENTRY.key;
+}
+
+export async function runCustomCommand(id: string) {
+  const tab = app.panel;
+  const cmd = settings.customCommands.find((c) => c.id === id);
+  const items = tab.targets().filter((e) => !(e.flags & F.UP));
+  if (!cmd || !items.length || !cmd.command.trim()) return;
+  try {
+    const runs = [];
+    for (const e of items) {
+      const path = await localPathOf(tab, e, true);
+      runs.push({ path, command: substituteCommand(cmd.command, path), cwd: dirName(path) });
+    }
+    if (!cmd.silent) {
+      const msg = [cmd.info.trim(), t('custom.confirm', { name: cmd.name, n: runs.length }), ...runs.map((r) => r.command)]
+        .filter(Boolean)
+        .join('\n');
+      const ok = await ask(msg, {
+        title: t('custom.confirmTitle'),
+        kind: 'warning',
+        okLabel: t('custom.run'),
+        cancelLabel: t('cancel'),
+      });
+      if (!ok) return;
+    }
+    for (const r of runs) {
+      try {
+        await api.runCommand(r.command, r.cwd);
+      } catch (err) {
+        showError(err);
+      }
+    }
+  } catch (err) {
+    showError(err);
+  }
 }
 
 export { extOf, dirName };

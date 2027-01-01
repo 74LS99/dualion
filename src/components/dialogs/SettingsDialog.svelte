@@ -12,10 +12,11 @@
   import { settings } from '../../lib/state/settings.svelte';
   import AboutContent from '../AboutContent.svelte';
   import Modal from './Modal.svelte';
+  import CustomCommandsEditor from './CustomCommandsEditor.svelte';
   import RulesEditor from './RulesEditor.svelte';
   import ShortcutsEditor from './ShortcutsEditor.svelte';
 
-  type Section = 'general' | 'appearance' | 'panels' | 'operations' | 'search' | 'rules' | 'tools' | 'ftp' | 'shortcuts' | 'aboutSection';
+  type Section = 'general' | 'appearance' | 'panels' | 'operations' | 'search' | 'rules' | 'customCommands' | 'tools' | 'ftp' | 'shortcuts' | 'aboutSection';
   let { close, section: initial = 'general' }: { close: (r: null) => void; section?: Section } = $props();
 
   // svelte-ignore state_referenced_locally
@@ -30,7 +31,7 @@
     el?.addEventListener('settings-section', go);
     return () => el?.removeEventListener('settings-section', go);
   });
-  const sections: Section[] = ['general', 'appearance', 'panels', 'operations', 'search', 'rules', 'shortcuts', 'tools', 'ftp', 'aboutSection'];
+  const sections: Section[] = ['general', 'appearance', 'panels', 'operations', 'search', 'rules', 'customCommands', 'shortcuts', 'tools', 'ftp', 'aboutSection'];
   const ix = $derived(index.status);
   const locale = $derived(localeTag());
   const sampleDate = new Date(2026, 9, 21, 18, 48, 5).getTime();
@@ -311,6 +312,8 @@
         {/if}
       {:else if section === 'rules'}
         <RulesEditor />
+      {:else if section === 'customCommands'}
+        <CustomCommandsEditor />
       {:else if section === 'tools'}
         <label class="col">
           <span>{t('settings.editor')}</span>

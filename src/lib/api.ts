@@ -79,6 +79,7 @@ export const api = {
   openUrl: (url: string) => invoke<void>('open_url', { url }),
   qrSvg: (text: string) => invoke<string>('qr_svg', { text }),
   openTerminal: (dir: string, custom?: string | null) => invoke<void>('open_terminal', { dir, custom: custom || null }),
+  runCommand: (command: string, cwd?: string | null) => invoke<void>('run_command', { command, cwd: cwd ?? null }),
   editFile: (path: string, editor?: string | null) => invoke<void>('edit_file', { path, editor: editor || null }),
   openWith: (path: string, app: string) => invoke<void>('open_with', { path, app }),
   quickLook: (path: string) => invoke<void>('quick_look', { path }),
