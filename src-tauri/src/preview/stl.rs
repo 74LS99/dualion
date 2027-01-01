@@ -71,10 +71,10 @@ fn read_tris(path: &Path, source: &Source, f: &mut dyn FnMut(&[f32; 9])) -> Opti
             for _ in 0..count {
                 r.read_exact(&mut rec).ok()?;
                 let mut ok = true;
-                for i in 0..9 {
+                for (i, slot) in tri.iter_mut().enumerate() {
                     let at = 12 + i * 4;
                     let v = f32::from_le_bytes([rec[at], rec[at + 1], rec[at + 2], rec[at + 3]]);
-                    tri[i] = v;
+                    *slot = v;
                     ok &= v.is_finite();
                 }
                 if ok {
@@ -303,10 +303,14 @@ fn downsample(src: &[u8], size: usize, out: usize) -> Vec<u8> {
                 }
             }
             let at = (y * out + x) * 4;
-            if sum[3] > 0 {
-                dst[at] = (sum[0] / sum[3]) as u8;
-                dst[at + 1] = (sum[1] / sum[3]) as u8;
-                dst[at + 2] = (sum[2] / sum[3]) as u8;
+            if let (Some(r), Some(g), Some(b)) = (
+                sum[0].checked_div(sum[3]),
+                sum[1].checked_div(sum[3]),
+                sum[2].checked_div(sum[3]),
+            ) {
+                dst[at] = r as u8;
+                dst[at + 1] = g as u8;
+                dst[at + 2] = b as u8;
             }
             dst[at + 3] = (sum[3] / 4) as u8;
         }
