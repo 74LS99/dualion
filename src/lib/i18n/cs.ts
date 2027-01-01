@@ -478,6 +478,8 @@ export const cs: Record<Key, string> & Record<string, string> = {
   'place.recent': 'Nedávné',
   'place.servers': 'Servery',
   'place.noFavorites': 'Zatím žádné oblíbené',
+  'hotlist.key': 'Klávesa',
+  'hotlist.keyHint': 'Jednoklávesová zkratka (a–z, 0–9) zobrazená v seznamu oblíbených.',
 
   'what.one': '„{name}“',
   'what.items_one': '{count} položku',

@@ -475,6 +475,8 @@ export const en = {
   'place.recent': 'Recent',
   'place.servers': 'Servers',
   'place.noFavorites': 'No favorites yet',
+  'hotlist.key': 'Key',
+  'hotlist.keyHint': 'Single-key shortcut (a–z, 0–9) shown in the favorites picker.',
 
   // Things
   'what.one': '“{name}”',

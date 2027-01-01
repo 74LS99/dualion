@@ -482,6 +482,8 @@ export const pl: Record<Key, string> & Record<string, string> = {
   'place.recent': 'Ostatnie',
   'place.servers': 'Serwery',
   'place.noFavorites': 'Brak ulubionych',
+  'hotlist.key': 'Klawisz',
+  'hotlist.keyHint': 'Skrót jednym klawiszem (a–z, 0–9) wyświetlany na liście ulubionych.',
 
   'what.one': '„{name}”',
   'what.items_one': '{count} element',

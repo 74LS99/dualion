@@ -468,6 +468,8 @@ export const pt: Record<Key, string> & Record<string, string> = {
   'place.recent': 'Recentes',
   'place.servers': 'Servidores',
   'place.noFavorites': 'Nenhum favorito ainda',
+  'hotlist.key': 'Tecla',
+  'hotlist.keyHint': 'Atalho de uma tecla (a–z, 0–9) exibido no seletor de favoritos.',
 
   'what.one': '“{name}”',
   'what.items_one': '{count} item',

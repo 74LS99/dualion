@@ -5,6 +5,8 @@ import type { Location, Rule, SortKey, ViewMode } from '../types';
 export interface HotlistItem {
   name: string;
   location: Location;
+  /** Optional single-key shortcut (a-z, 0-9) for the favorites picker. */
+  key?: string;
 }
 
 export interface Settings {

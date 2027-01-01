@@ -468,6 +468,8 @@ export const it: Record<Key, string> & Record<string, string> = {
   'place.recent': 'Recenti',
   'place.servers': 'Server',
   'place.noFavorites': 'Ancora nessun preferito',
+  'hotlist.key': 'Tasto',
+  'hotlist.keyHint': 'Scorciatoia a tasto singolo (a–z, 0–9) mostrata nella selezione dei preferiti.',
 
   'what.one': '“{name}”',
   'what.items_one': '{count} elemento',

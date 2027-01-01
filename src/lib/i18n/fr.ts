@@ -468,6 +468,8 @@ export const fr: Record<Key, string> & Record<string, string> = {
   'place.recent': 'Récents',
   'place.servers': 'Serveurs',
   'place.noFavorites': 'Aucun favori pour l’instant',
+  'hotlist.key': 'Touche',
+  'hotlist.keyHint': 'Raccourci à une touche (a–z, 0–9) affiché dans le sélecteur de favoris.',
 
   'what.one': '« {name} »',
   'what.items_one': '{count} élément',

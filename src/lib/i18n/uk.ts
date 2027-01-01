@@ -482,6 +482,8 @@ export const uk: Record<Key, string> & Record<string, string> = {
   'place.recent': 'Нещодавні',
   'place.servers': 'Сервери',
   'place.noFavorites': 'Обраного поки немає',
+  'hotlist.key': 'Клавіша',
+  'hotlist.keyHint': 'Односимвольне сполучення (a–z, 0–9), що показується у списку обраного.',
 
   'what.one': '«{name}»',
   'what.items_one': '{count} елемент',
