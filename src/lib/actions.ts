@@ -1045,8 +1045,7 @@ export function isUp(e: Entry | undefined) {
   return !e || e.key === UP_ENTRY.key;
 }
 
-export async function runCustomCommand(id: string) {
-  const tab = app.panel;
+export async function runCustomCommand(id: string, tab: Tab = app.panel) {
   const cmd = settings.customCommands.find((c) => c.id === id);
   const items = tab.targets().filter((e) => !(e.flags & F.UP));
   if (!cmd || !items.length || !cmd.command.trim()) return;

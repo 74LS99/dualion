@@ -383,3 +383,25 @@ pub fn watch_side_buttons(app: tauri::AppHandle) {
         std::mem::forget(m);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn run_command_creates_marker() {
+        let dir = std::env::temp_dir().join(format!("dualion-run-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let marker = dir.join("marker.txt");
+        let command = if cfg!(windows) { "echo ok> marker.txt" } else { "echo ok > marker.txt" };
+        run_command(command, Some(dir.to_str().unwrap())).unwrap();
+        for _ in 0..100 {
+            if marker.exists() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+        assert_eq!(std::fs::read_to_string(&marker).unwrap().trim(), "ok");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

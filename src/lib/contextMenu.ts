@@ -97,7 +97,7 @@ export async function entryMenu(tab: Tab, at?: Point) {
   const single = items.length === 1;
   const isFile = single && !items[0].isDir;
   const archive = items.some((x) => !x.isDir && isArchiveName(x.name));
-  const custom = await customCommandsMenu();
+  const custom = await customCommandsMenu(tab);
   if (isWindows && local) {
     const dualion: Spec[] = [
       { cmd: 'view', enabled: isFile },
@@ -169,13 +169,13 @@ async function openWithMenu(path: string): Promise<Submenu> {
   return Submenu.new({ text: t('ctx.openWith'), items });
 }
 
-/** macOS: Finder's layout first, Dualion's own commands below. */
-async function customCommandsMenu(): Promise<Submenu | null> {
+/** Submenu with configured custom commands for the tab that opened the menu. */
+async function customCommandsMenu(tab: Tab): Promise<Submenu | null> {
   const list = settings.customCommands.filter((c) => c.name.trim() || c.command.trim());
   if (!list.length) return null;
   const items: Item[] = [];
   for (const c of list) {
-    items.push(await MenuItem.new({ text: c.name.trim() || c.command.trim(), action: () => void runCustomCommand(c.id) }));
+    items.push(await MenuItem.new({ text: c.name.trim() || c.command.trim(), action: () => void runCustomCommand(c.id, tab) }));
   }
   return Submenu.new({ text: t('ctx.customCommands'), items });
 }
@@ -187,7 +187,7 @@ async function finderSpecs(
   const items = tab.targets();
   const e = items[0];
   const loc = f.single && e && !(e.flags & F.UP) ? childLoc(tab.location, e) : null;
-  const custom = await customCommandsMenu();
+  const custom = await customCommandsMenu(tab);
   return [
     { cmd: 'open' },
     ...(loc?.kind === 'local' ? [{ item: await openWithMenu(loc.path) } as Spec] : []),
