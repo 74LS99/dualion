@@ -12,11 +12,10 @@ export interface CustomCommand {
 /** Replaces %path%, %name%, %suffix%, %stem% and %parent% for one item. */
 export function substituteCommand(template: string, path: string): string {
   const name = baseName(path);
-  const suffix = extOf(name);
   const values: Record<string, string> = {
     path,
     name,
-    suffix: suffix ? `.${suffix}` : '',
+    suffix: extOf(name),
     stem: stemOf(name),
     parent: dirName(path),
   };

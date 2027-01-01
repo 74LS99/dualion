@@ -4,7 +4,7 @@ import { substituteCommand } from './customCommands';
 describe('customCommands', () => {
   it('substitutes pathlib-style placeholders', () => {
     expect(substituteCommand('echo %path% | %name% | %suffix% | %stem% | %parent%', '/home/user/my file.tar.gz')).toBe(
-      'echo /home/user/my file.tar.gz | my file.tar.gz | .gz | my file.tar | /home/user',
+      'echo /home/user/my file.tar.gz | my file.tar.gz | gz | my file.tar | /home/user',
     );
   });
 
