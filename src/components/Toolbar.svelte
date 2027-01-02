@@ -1,5 +1,8 @@
 <script lang="ts">
+  import ArrowDown from '@lucide/svelte/icons/arrow-down';
   import ArrowUp from '@lucide/svelte/icons/arrow-up';
+  import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';
+  import Check from '@lucide/svelte/icons/check';
   import ChevronLeft from '@lucide/svelte/icons/chevron-left';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import Eye from '@lucide/svelte/icons/eye';
@@ -23,7 +26,7 @@
   import { isMac, shortcutLabel } from '../lib/platform';
   import { app } from '../lib/state/app.svelte';
   import { settings } from '../lib/state/settings.svelte';
-  import type { ViewMode } from '../lib/types';
+  import type { SortKey, ViewMode } from '../lib/types';
   import JobsIndicator from './JobsIndicator.svelte';
 
   const sw = $derived(settings.toolbarLarge ? (isMac ? 1.9 : 1.75) : isMac ? 1.75 : 1.5);
@@ -41,6 +44,19 @@
     { mode: 'icons', cmd: 'viewIcons', label: 'cmd.viewIcons', icon: LayoutGrid },
     { mode: 'thumbs', cmd: 'viewThumbs', label: 'cmd.viewThumbs', icon: Image },
   ];
+
+  const sorts: { key: SortKey; cmd: string; label: string }[] = [
+    { key: 'name', cmd: 'sortName', label: 'cmd.sortName' },
+    { key: 'ext', cmd: 'sortExt', label: 'cmd.sortExt' },
+    { key: 'mtime', cmd: 'sortDate', label: 'cmd.sortDate' },
+    { key: 'size', cmd: 'sortSize', label: 'cmd.sortSize' },
+  ];
+  const currentSort = $derived(sorts.find((s) => s.key === tab.sortKey));
+  let sortOpen = $state(false);
+  function pickSort(s: (typeof sorts)[number]) {
+    if (tab.sortKey !== s.key) run(s.cmd);
+    sortOpen = false;
+  }
 
   type Btn = { cmd: string; label: string; short: string; icon: typeof List; color?: string };
   const nav: Btn[] = [
@@ -65,6 +81,15 @@
     return false;
   }
 </script>
+
+<svelte:window
+  onclick={(e) => {
+    if (!(e.target as Element | null)?.closest?.('.sort')) sortOpen = false;
+  }}
+  onkeydown={(e) => {
+    if (e.key === 'Escape') sortOpen = false;
+  }}
+/>
 
 {#snippet button(b: Btn, on = false, icon: typeof List = b.icon)}
   {@const Icon = icon}
@@ -91,6 +116,48 @@
         {/each}
       </div>
       {#if settings.toolbarLabels}<span class="cap">{t('tb.view')}</span>{/if}
+    </div>
+
+    <div class="sort">
+      <div class="segmented">
+        <button
+          class:on={sortOpen}
+          title={`${t('menu.sort')}${currentSort ? `: ${t(currentSort.label)}` : ''}`}
+          aria-haspopup="menu"
+          aria-expanded={sortOpen}
+          onclick={() => (sortOpen = !sortOpen)}
+        >
+          <ArrowUpDown size={size - 1} strokeWidth={sw} />
+        </button>
+      </div>
+      {#if settings.toolbarLabels}<span class="cap">{t('tb.sort')}</span>{/if}
+      {#if sortOpen}
+        <div class="sort-menu" role="menu">
+          {#each sorts as s (s.key)}
+            {@const active = tab.sortKey === s.key}
+            {@const key = shortcutOf(s.cmd)}
+            <button role="menuitemradio" aria-checked={active} onclick={() => pickSort(s)}>
+              <span class="check">{#if active}<Check size={14} strokeWidth={2} />{/if}</span>
+              <span>{t(s.label)}</span>
+              {#if key}<span class="key">{shortcutLabel(key)}</span>{/if}
+            </button>
+          {/each}
+        </div>
+      {/if}
+    </div>
+
+    <div class="reverse">
+      <div class="segmented">
+        <button
+          class:on={tab.sortDesc}
+          title={tip('cmd.sortReverse', 'sortReverse')}
+          aria-pressed={tab.sortDesc}
+          onclick={() => run('sortReverse')}
+        >
+          {#if tab.sortDesc}<ArrowDown size={size - 1} strokeWidth={sw} />{:else}<ArrowUp size={size - 1} strokeWidth={sw} />{/if}
+        </button>
+      </div>
+      {#if settings.toolbarLabels}<span class="cap">{t('tb.reverse')}</span>{/if}
     </div>
 
     <div class="group">
@@ -228,6 +295,57 @@
   }
   .view .cap {
     margin-top: 2px;
+  }
+  .sort,
+  .reverse {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .sort-menu {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    min-width: 190px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 4px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--r-m);
+    box-shadow: var(--shadow-pop);
+    z-index: 200;
+  }
+  .sort-menu button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: var(--r-s);
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .sort-menu button:hover {
+    background: var(--bg-hover);
+  }
+  .sort-menu .check {
+    display: inline-flex;
+    justify-content: center;
+    width: 14px;
+    color: var(--accent-text);
+  }
+  .sort-menu .key {
+    margin-left: auto;
+    padding-left: 18px;
+    color: var(--text-3);
+    font-size: var(--fs-small);
   }
   .toolbar :global(.tb:disabled .cap) {
     opacity: 0.6;

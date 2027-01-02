@@ -858,6 +858,8 @@ export const en = {
   'tb.parent': 'Up',
   'tb.refresh': 'Refresh',
   'tb.view': 'View',
+  'tb.sort': 'Sort',
+  'tb.reverse': 'Reverse',
   'tb.hidden': 'Hidden',
   'tb.quickView': 'Preview',
   'tb.search': 'Search',

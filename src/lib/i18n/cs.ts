@@ -855,6 +855,8 @@ export const cs: Record<Key, string> & Record<string, string> = {
   'tb.parent': 'Nahoru',
   'tb.refresh': 'Obnovit',
   'tb.view': 'Zobrazení',
+  'tb.sort': 'Řadit',
+  'tb.reverse': 'Opačně',
   'tb.hidden': 'Skryté',
   'tb.quickView': 'Náhled',
   'tb.search': 'Hledat',

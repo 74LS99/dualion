@@ -859,6 +859,8 @@ export const pl: Record<Key, string> & Record<string, string> = {
   'tb.parent': 'W górę',
   'tb.refresh': 'Odśwież',
   'tb.view': 'Widok',
+  'tb.sort': 'Sortuj',
+  'tb.reverse': 'Odwrotnie',
   'tb.hidden': 'Ukryte',
   'tb.quickView': 'Podgląd',
   'tb.search': 'Szukaj',

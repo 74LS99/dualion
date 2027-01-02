@@ -859,6 +859,8 @@ export const sk: Record<Key, string> & Record<string, string> = {
   'tb.parent': 'Hore',
   'tb.refresh': 'Obnoviť',
   'tb.view': 'Zobrazenie',
+  'tb.sort': 'Radiť',
+  'tb.reverse': 'Opačne',
   'tb.hidden': 'Skryté',
   'tb.quickView': 'Náhľad',
   'tb.search': 'Hľadať',

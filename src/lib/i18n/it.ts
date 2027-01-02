@@ -839,6 +839,8 @@ export const it: Record<Key, string> & Record<string, string> = {
   'tb.parent': 'Su',
   'tb.refresh': 'Aggiorna',
   'tb.view': 'Vista',
+  'tb.sort': 'Ordina',
+  'tb.reverse': 'Inverti',
   'tb.hidden': 'Nascosti',
   'tb.quickView': 'Anteprima',
   'tb.search': 'Cerca',
