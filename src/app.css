@@ -80,6 +80,8 @@
   --danger: #ff453a;
   --ok: #32d74b;
   --warn: #ff9f0a;
+  --cursor-bg: var(--accent-30);
+  --cursor-fg: #ffffff;
   --cursor-bg-inactive: #464646;
   --diff-fg: #ff9f5a;
   --btn-bg: rgba(255, 255, 255, 0.14);
