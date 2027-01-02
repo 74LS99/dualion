@@ -6,6 +6,7 @@ import { platform } from './platform';
 import { app } from './state/app.svelte';
 import { settings } from './state/settings.svelte';
 import { applyAccent } from './theme';
+import { themeState } from './themeState.svelte';
 
 /**
  * Theme, accent colour, density, font size and language of a window, kept
@@ -34,6 +35,7 @@ export function useAppearance() {
   const dark = $derived(settings.theme === 'dark' || (settings.theme === 'system' && systemDark));
 
   $effect(() => {
+    themeState.dark = dark;
     root.dataset.theme = dark ? 'dark' : 'light';
     applyAccent(app.info.accent, dark);
   });

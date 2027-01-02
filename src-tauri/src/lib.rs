@@ -106,8 +106,9 @@ pub fn run() {
         .register_asynchronous_uri_scheme_protocol("icon", |_ctx, req, responder| {
             let key = icons::IconKey::parse(req.uri().path());
             let px = query_px(&req);
+            let dark = req.uri().query().is_some_and(|q| q.split('&').any(|kv| kv == "d=1"));
             std::thread::spawn(move || {
-                let png = key.and_then(|k| icons::icon_png(k, px));
+                let png = key.and_then(|k| icons::icon_png(k, px, dark));
                 // Linux icon themes also ship SVG icons.
                 respond(responder, png.map(|p| (p.to_vec(), if p.starts_with(b"\x89PNG") { "image/png" } else { "image/svg+xml" })));
             });

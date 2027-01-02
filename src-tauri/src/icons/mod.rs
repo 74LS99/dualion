@@ -40,25 +40,25 @@ impl IconKey {
 
 type Png = Arc<Vec<u8>>;
 type Reply = Sender<Option<Png>>;
-type IconCache = LruCache<(IconKey, u32), Option<Png>>;
+type IconCache = LruCache<(IconKey, u32, bool), Option<Png>>;
 
 static CACHE: LazyLock<Mutex<IconCache>> =
     LazyLock::new(|| Mutex::new(LruCache::new(NonZeroUsize::new(4096).unwrap())));
 
-static WORKER: LazyLock<Sender<(IconKey, u32, Reply)>> = LazyLock::new(|| {
-    let (tx, rx) = unbounded::<(IconKey, u32, Reply)>();
+static WORKER: LazyLock<Sender<(IconKey, u32, bool, Reply)>> = LazyLock::new(|| {
+    let (tx, rx) = unbounded::<(IconKey, u32, bool, Reply)>();
     std::thread::Builder::new()
         .name("icons".into())
         .spawn(move || {
             #[cfg(windows)]
             windows::init_thread();
-            for (key, px, reply) in rx {
-                let cached = CACHE.lock().get(&(key.clone(), px)).cloned();
+            for (key, px, dark, reply) in rx {
+                let cached = CACHE.lock().get(&(key.clone(), px, dark)).cloned();
                 let result = match cached {
                     Some(hit) => hit,
                     None => {
-                        let png = render(&key, px).map(Arc::new);
-                        CACHE.lock().put((key, px), png.clone());
+                        let png = render(&key, px, dark).map(Arc::new);
+                        CACHE.lock().put((key, px, dark), png.clone());
                         png
                     }
                 };
@@ -69,34 +69,36 @@ static WORKER: LazyLock<Sender<(IconKey, u32, Reply)>> = LazyLock::new(|| {
     tx
 });
 
-fn render(key: &IconKey, px: u32) -> Option<Vec<u8>> {
+fn render(key: &IconKey, px: u32, dark: bool) -> Option<Vec<u8>> {
     #[cfg(target_os = "macos")]
     {
+        let _ = dark;
         macos::render(key, px)
     }
     #[cfg(windows)]
     {
+        let _ = dark;
         windows::render(key, px)
     }
     #[cfg(target_os = "linux")]
     {
-        crate::linux::render_icon(key, px)
+        crate::linux::render_icon(key, px, dark)
     }
     #[cfg(not(any(target_os = "macos", windows, target_os = "linux")))]
     {
-        let _ = (key, px);
+        let _ = (key, px, dark);
         None
     }
 }
 
-/// Returns a PNG for the icon, blocking the calling (protocol) thread.
-pub fn icon_png(key: IconKey, px: u32) -> Option<Png> {
+/// Returns an icon file for the icon, blocking the calling (protocol) thread.
+pub fn icon_png(key: IconKey, px: u32, dark: bool) -> Option<Png> {
     let px = px.clamp(16, 512);
-    if let Some(hit) = CACHE.lock().get(&(key.clone(), px)) {
+    if let Some(hit) = CACHE.lock().get(&(key.clone(), px, dark)) {
         return hit.clone();
     }
     let (tx, rx) = crossbeam_channel::bounded(1);
-    WORKER.send((key, px, tx)).ok()?;
+    WORKER.send((key, px, dark, tx)).ok()?;
     rx.recv().ok().flatten()
 }
 
@@ -115,8 +117,8 @@ mod tests {
     #[cfg(target_os = "macos")]
     #[test]
     fn renders_native_icons() {
-        let png = icon_png(IconKey::Ext("txt".into()), 32).expect("icon");
+        let png = icon_png(IconKey::Ext("txt".into()), 32, false).expect("icon");
         assert_eq!(&png[1..4], b"PNG");
-        assert!(icon_png(IconKey::Dir, 64).is_some());
+        assert!(icon_png(IconKey::Dir, 64, false).is_some());
     }
 }

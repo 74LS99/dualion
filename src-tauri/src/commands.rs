@@ -1128,7 +1128,7 @@ pub async fn icon_png(kind: String, value: String, px: u32) -> AppResult<Respons
         "file" => crate::icons::IconKey::File,
         _ => crate::icons::IconKey::Path(value),
     };
-    let png = blocking(move || crate::icons::icon_png(key, px).ok_or_else(|| AppError::new(ErrorCode::NotFound, "No icon"))).await?;
+    let png = blocking(move || crate::icons::icon_png(key, px, false).ok_or_else(|| AppError::new(ErrorCode::NotFound, "No icon"))).await?;
     Ok(Response::new(png.to_vec()))
 }
 

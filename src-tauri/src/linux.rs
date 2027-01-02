@@ -669,7 +669,7 @@ fn lookup(name: &str, px: u32) -> Option<PathBuf> {
 }
 
 /// Icon bytes (PNG or SVG) for the icon protocol.
-pub fn render_icon(key: &crate::icons::IconKey, px: u32) -> Option<Vec<u8>> {
+pub fn render_icon(key: &crate::icons::IconKey, px: u32, dark: bool) -> Option<Vec<u8>> {
     use crate::icons::IconKey;
     let names = match key {
         IconKey::Dir => vec!["folder".to_string()],
@@ -677,7 +677,47 @@ pub fn render_icon(key: &crate::icons::IconKey, px: u32) -> Option<Vec<u8>> {
         IconKey::Ext(e) => names_for_ext(e),
         IconKey::Path(p) => names_for_path(p),
     };
-    names.iter().find_map(|n| lookup(n, px)).and_then(|p| std::fs::read(p).ok())
+    let bytes = names.iter().find_map(|n| lookup(n, px)).and_then(|p| std::fs::read(p).ok())?;
+    if dark {
+        if let Ok(svg) = std::str::from_utf8(&bytes) {
+            if svg.contains(".ColorScheme-Text") {
+                return Some(lighten_color_scheme_text(svg).into_bytes());
+            }
+        }
+    }
+    Some(bytes)
+}
+
+/// KDE's Breeze icons use CSS colour-scheme classes that KDE recolours when
+/// loading. Raw SVGs keep their light-theme colours, so in dark mode the
+/// 16 px monochrome folders would be dark on a dark panel.
+fn lighten_color_scheme_text(svg: &str) -> String {
+    const NEEDLE: &str = ".ColorScheme-Text";
+    let mut out = String::with_capacity(svg.len() + 32);
+    let mut rest = svg;
+    while let Some(i) = rest.find(NEEDLE) {
+        out.push_str(&rest[..i]);
+        rest = &rest[i..];
+        let Some(end) = rest.find('}') else {
+            out.push_str(rest);
+            return out;
+        };
+        let rule = &rest[..end];
+        if let Some(c) = rule.find("color:") {
+            out.push_str(&rule[..c + 6]);
+            out.push_str("#eff0f1");
+            let value = &rule[c + 6..];
+            if let Some(semi) = value.find(';') {
+                out.push_str(&value[semi..]);
+            }
+        } else {
+            out.push_str(rule);
+        }
+        out.push('}');
+        rest = &rest[end + 1..];
+    }
+    out.push_str(rest);
+    out
 }
 
 #[cfg(test)]
@@ -710,5 +750,15 @@ mod tests {
         assert_eq!(size_from_path(Path::new("/usr/share/icons/hicolor/48x48/mimetypes/x.png")), Some(48));
         assert_eq!(size_from_path(Path::new("/usr/share/icons/breeze/mimetypes/32/x.svg")), Some(32));
         assert_eq!(file_uri("/home/jan/My file.txt"), "file:///home/jan/My%20file.txt");
+    }
+
+    #[test]
+    fn lightens_color_scheme_text_in_dark_theme() {
+        let svg = "<style>.ColorScheme-Accent { color:#3daee9; }\n.ColorScheme-Text { color:#232629; }</style><path class=\"ColorScheme-Text\" fill=\"currentColor\"/>";
+        let out = lighten_color_scheme_text(svg);
+        assert!(out.contains(".ColorScheme-Accent { color:#3daee9; }"));
+        assert!(out.contains(".ColorScheme-Text { color:#eff0f1; }"));
+        assert!(out.contains("class=\"ColorScheme-Text\""));
+        assert!(!out.contains("#232629"));
     }
 }

@@ -1,4 +1,5 @@
 import { convertFileSrc } from '@tauri-apps/api/core';
+import { themeState } from './themeState.svelte';
 
 export type Platform = 'macos' | 'windows' | 'linux';
 
@@ -54,19 +55,23 @@ function base(protocol: string): string {
 let iconBase: string | null = null;
 let thumbBase: string | null = null;
 
+function iconQuery(px: number): string {
+  return `?s=${px}${themeState.dark ? '&d=1' : ''}`;
+}
+
 export function extIconUrl(ext: string, px: number): string {
   iconBase ??= base('icon');
-  return `${iconBase}ext/${encodeURIComponent(ext.toLowerCase())}?s=${px}`;
+  return `${iconBase}ext/${encodeURIComponent(ext.toLowerCase())}${iconQuery(px)}`;
 }
 
 export function kindIconUrl(kind: 'dir' | 'file', px: number): string {
   iconBase ??= base('icon');
-  return `${iconBase}${kind}?s=${px}`;
+  return `${iconBase}${kind}${iconQuery(px)}`;
 }
 
 export function pathIconUrl(path: string, px: number): string {
   iconBase ??= base('icon');
-  return `${iconBase}path/${encodeURIComponent(path)}?s=${px}`;
+  return `${iconBase}path/${encodeURIComponent(path)}${iconQuery(px)}`;
 }
 
 /** `download`: render online-only cloud files too (explicit user request). */
